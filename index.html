@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>申论行楷练习台</title>
+<style>
+:root{
+  --ink:#22252a; --muted:#6b7280; --line:#e5e7eb; --accent:#8c3b32; --accent2:#b4553d;
+  --paper:#fff; --bg:#efede8;
+  --gl:#c26a5f; /* 格子线颜色 */
+  --trace-op:.32;
+  --practice-font:"方正行楷简体","FZXingKai-Zh_GBK","STXingkai","KaiTi","楷体",serif;
+  --ui:"Microsoft YaHei","PingFang SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+html,body{height:100%;}
+body{margin:0;font-family:var(--ui);color:var(--ink);background:var(--bg);}
+
+/* ---------- 顶栏 ---------- */
+.topbar{height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#2b2a28;color:#f4efe8;}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.5px;white-space:nowrap;}
+.brand .logo{display:inline-flex;width:30px;height:30px;border-radius:6px;background:#8c3b32;align-items:center;justify-content:center;font-family:var(--practice-font);font-size:19px;color:#fff;}
+.brand .sub{font-weight:400;font-size:12px;color:#c9c2b6;margin-left:8px;}
+.tabs{display:flex;gap:4px;flex-wrap:nowrap;overflow:auto;}
+.tabs button{border:0;background:transparent;color:#d8d2c8;padding:8px 13px;border-radius:6px;font-size:13.5px;cursor:pointer;white-space:nowrap;}
+.tabs button:hover{background:rgba(255,255,255,.08);}
+.tabs button.active{background:#8c3b32;color:#fff;font-weight:600;}
+
+main{display:flex;height:calc(100vh - 56px);}
+
+/* ---------- 左侧面板 ---------- */
+#panel{width:392px;min-width:360px;max-width:430px;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:16px 16px 40px;}
+.psec h2{font-size:16px;margin:2px 0 8px;}
+.psec h2 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:6px;}
+.psec h3{font-size:13.5px;margin:18px 0 8px;color:#3b3f46;}
+.hint{color:var(--muted);font-size:12px;line-height:1.65;margin:6px 0;}
+.row2{display:flex;gap:10px;margin:8px 0;}
+.row2>label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#4b5563;}
+label.full{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#4b5563;margin:8px 0;}
+select,input[type=text],input[type=search],input:not([type]){width:100%;padding:7px 8px;border:1px solid #d5d8de;border-radius:6px;font-size:13px;background:#fff;color:var(--ink);font-family:var(--ui);}
+input[type=range]{width:100%;}
+.btn{border:1px solid #cfd3d9;background:#fff;color:#2f3338;border-radius:7px;padding:8px 12px;font-size:13px;cursor:pointer;line-height:1.2;}
+.btn:hover{background:#f5f3ef;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+.btn.primary:hover{background:#7a3229;}
+.btn.small{padding:6px 10px;font-size:12px;}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.card{background:#faf8f4;border:1px solid #eee7db;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin:8px 0;}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;}
+.filters input{grid-column:1/-1;}
+.applybar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#faf8f4;border:1px solid #eee7db;border-radius:8px;padding:8px 10px;margin:8px 0;flex-wrap:wrap;}
+.applybar label{font-size:12px;color:#4b5563;display:flex;align-items:center;gap:6px;}
+.applybar select{width:auto;}
+.uploadrow{display:flex;align-items:center;gap:8px;margin:8px 0;}
+.checks{display:flex;gap:14px;font-size:12.5px;color:#4b5563;margin:8px 0;flex-wrap:wrap;}
+.checks label{display:flex;align-items:center;gap:5px;}
+
+/* 金句卡 */
+.qlist,.tlist{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.qcard{display:flex;gap:8px;border:1px solid #e8e4dc;border-radius:8px;padding:9px 10px;background:#fff;cursor:pointer;}
+.qcard:hover{border-color:#d8b7ae;}
+.qcard input{margin-top:3px;}
+.qtext{font-size:13.5px;line-height:1.62;color:#1f2328;}
+.qmeta{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:11px;margin-right:4px;background:#f1ede6;color:#6b4a3f;}
+.tag.t-观点{background:#e8f0e6;color:#33562f;}
+.tag.t-对策{background:#e6eef5;color:#2c4c66;}
+.tag.t-比喻{background:#f5ead9;color:#7a5320;}
+.tag.t-排比{background:#efe7f3;color:#5a3b6b;}
+.tag.t-引用{background:#f6e3e0;color:#7d2f25;}
+.tcard{display:flex;gap:8px;border:1px solid #e8e4dc;border-radius:8px;padding:8px 10px;background:#fff;cursor:pointer;font-size:13px;}
+.tcard .tword{font-weight:700;font-size:14px;color:#1f2328;}
+.tcard .tdef{font-size:12px;color:#5b6270;line-height:1.55;margin-top:3px;}
+.tcard .tmeta{font-size:11px;color:var(--muted);margin-top:3px;}
+.subtabs{display:flex;gap:6px;margin:6px 0 8px;}
+.subtabs button{flex:1;border:1px solid #d5d8de;background:#fff;border-radius:6px;padding:7px 4px;font-size:12.5px;cursor:pointer;}
+.subtabs button.on{background:#2b2a28;color:#fff;border-color:#2b2a28;}
+
+/* 练习单列表 */
+.sitem{border:1px solid #e8e4dc;border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#fff;}
+.srow{display:flex;gap:8px;font-size:12.5px;line-height:1.55;}
+.sidx{color:var(--accent);font-weight:700;min-width:18px;}
+.stext{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.srow2{display:flex;gap:6px;margin-top:6px;align-items:center;}
+.srow2 select{width:auto;padding:4px 6px;font-size:12px;}
+.mini{border:1px solid #d5d8de;background:#fff;border-radius:5px;padding:3px 7px;font-size:12px;cursor:pointer;}
+.mini.danger{color:#b42318;border-color:#f0c6c0;}
+
+/* 统计 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0;}
+.stat{background:#faf8f4;border:1px solid #eee7db;border-radius:8px;padding:8px 4px;text-align:center;}
+.stat b{display:block;font-size:17px;color:var(--accent);}
+.stat span{font-size:11px;color:var(--muted);}
+.rec-list{display:flex;flex-direction:column;gap:5px;}
+.rec{display:flex;justify-content:space-between;gap:8px;font-size:12px;border-bottom:1px dashed #e8e4dc;padding:5px 2px;color:#3b3f46;align-items:center;}
+
+/* ---------- 右侧预览 ---------- */
+#previewWrap{flex:1;overflow:auto;padding:16px 24px 70px;background:#dcd8d0;}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:-16px;z-index:5;background:#dcd8d0;padding:10px 0 8px;margin-top:-16px;}
+.toolbar .zoom{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#3b3f46;}
+.toolbar .zoom button{border:1px solid #c5c0b7;background:#fff;border-radius:4px;width:24px;height:24px;cursor:pointer;}
+.timerbox{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#3b3f46;}
+.timerbox select{width:auto;padding:4px 6px;font-size:12.5px;}
+#timerDisp{font-variant-numeric:tabular-nums;min-width:44px;text-align:center;font-weight:700;color:#8c3b32;}
+#sheets{transform-origin:top center;}
+#sheets .sheet{margin-left:auto;margin-right:auto;}
+
+/* ---------- A4 纸 ---------- */
+.sheet{width:210mm;height:297mm;background:var(--paper);padding:7mm 8mm 5mm;margin:0 auto 18px;box-shadow:0 3px 16px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;font-family:var(--practice-font);}
+.sheet-head{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:.45mm solid #333;padding-bottom:1.6mm;margin-bottom:2.8mm;font-family:var(--ui);gap:10px;}
+.sh-title{font-size:13.5pt;font-weight:700;letter-spacing:.6pt;white-space:nowrap;}
+.sh-r{font-size:8.6pt;color:#333;white-space:nowrap;}
+.sheet-body{flex:1;overflow:visible;}
+.sheet-foot{display:flex;justify-content:space-between;font-family:var(--ui);font-size:6.5pt;color:#9a9a9a;padding-top:1mm;}
+.empty{font-family:var(--ui);font-size:12pt;color:#999;text-align:center;margin-top:40mm;line-height:2;}
+
+.ghead{font-family:var(--ui);font-size:9.5pt;font-weight:700;color:#3a2b26;margin:2.6mm 0 1.8mm;display:flex;align-items:center;gap:2mm;}
+.ghead .gno{display:inline-flex;width:5.2mm;height:5.2mm;border-radius:50%;background:var(--accent);color:#fff;font-size:8pt;align-items:center;justify-content:center;font-weight:700;}
+.bmeta{display:flex;justify-content:space-between;font-family:var(--ui);font-size:7.4pt;color:#666;margin:1.8mm 0 1mm;line-height:1.2;}
+.bmeta .bsrc{color:#999;}
+.gwrap{text-align:center;line-height:0;}.gwrap.left{text-align:left;padding-left:2mm;}
+.bdef{font-family:var(--ui);font-size:7.2pt;color:#777;margin:.8mm 0 0;line-height:1.5;}
+.prompt{font-family:var(--ui);font-size:8.6pt;color:#3b3f46;line-height:1.6;margin:0 0 1.2mm;background:#faf7f2;border-left:.8mm solid #d9b8a8;padding:.8mm 1.6mm;}
+
+/* 申论方格 */
+.grid{display:inline-block;text-align:left;}
+.grid.fg{border-left:.25mm solid var(--gl);border-top:.25mm solid var(--gl);}
+.grid.fg .rw{display:flex;position:relative;}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;flex:none;}
+.cell.fg{width:7.4mm;height:7mm;border-right:.25mm solid var(--gl);border-bottom:.25mm solid var(--gl);}
+.cell.fg .ch{font-size:5.35mm;line-height:1;}
+.ch.trace{color:#111;opacity:var(--trace-op);}
+.mark{position:absolute;right:-6.6mm;top:50%;transform:translateY(-50%);font-family:var(--ui);font-size:5.2pt;color:#c0392b;white-space:nowrap;}
+.mark::before{content:"▲";font-size:4.5pt;margin-right:.4mm;}
+
+/* 田字格 / 米字格 */
+.grid.tg{border:0;}
+.grid.tg .rw{display:flex;gap:1.1mm;margin-bottom:1.1mm;position:relative;}
+.cell.tg{width:12.5mm;height:12.5mm;border:.26mm solid var(--gl);}
+.cell.tg .gsvg{position:absolute;inset:0;width:100%;height:100%;}
+.cell.tg .ch{position:relative;z-index:1;font-size:8.2mm;line-height:1;}
+.grid.mi .cell.tg{width:13.5mm;height:13.5mm;}
+.grid.mi .cell.tg .ch{font-size:8.9mm;}
+
+/* 横线格 */
+.lines{margin:0 0 1mm;}
+.lrow{position:relative;height:10.5mm;border-bottom:.25mm solid #999;margin:0 auto;width:185mm;display:flex;align-items:flex-end;padding:0 1mm 1mm;font-size:5.4mm;line-height:1;}
+.lrow .ltext.trace{color:#111;opacity:var(--trace-op);}
+
+/* 三遍模式 / 双词行 / 段落 / 小标签 */
+.trow{display:flex;align-items:flex-start;}
+.trow .rw{margin-bottom:1.1mm;}
+.tgap{display:inline-block;width:5mm;flex:none;}
+.ptag{position:absolute;left:-6.2mm;top:50%;transform:translateY(-50%);font-family:var(--ui);font-size:6.6pt;color:#b07662;line-height:1;}
+.grid.tg .rw .ptag{left:-5.6mm;}
+.lrow .ptag{left:-6.2mm;}
+.para-src{font-family:var(--practice-font);font-size:8.2pt;line-height:1.6;color:#1f2328;margin:0 0 1.4mm;padding:0 0 0 2mm;border-left:.8mm solid #d9b8a8;}
+.psrc{display:grid;grid-template-columns:repeat(25,7.4mm);width:185mm;height:6.6mm;line-height:6.6mm;font-family:var(--practice-font);font-size:4.7mm;color:#1f2328;background:#faf6ef;}
+.psrc i{text-align:center;font-style:normal;white-space:nowrap;}
+.psrc i.sp{color:transparent;}
+.pblk{margin-bottom:.2mm;}
+
+/* 弹窗 / 提示 */
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.55);display:flex;align-items:center;justify-content:center;z-index:50;}
+.modal.hidden{display:none;}
+.mbox{width:min(560px,92vw);background:#fff;border-radius:12px;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.3);}
+.mbox h3{margin:0 0 4px;font-size:16px;}
+.mbox .mprog{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.mbox .mdef{font-size:15px;line-height:1.75;background:#faf8f4;border:1px solid #eee7db;border-radius:8px;padding:12px 14px;margin:10px 0;min-height:56px;}
+.mbox .mword{font-family:var(--practice-font);font-size:30px;text-align:center;margin:10px 0;color:#1f2328;letter-spacing:2px;}
+.mbox .mrow{display:flex;gap:10px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap;}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2b2a28;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;}
+#toast.show{opacity:.94;}
+
+/* ---------- 打印 ---------- */
+@page{size:A4;margin:0;}
+@media print{
+  html,body{background:#fff !important;height:auto;}
+  .topbar,#panel,.toolbar,#toast,#drill{display:none !important;}
+  main{display:block;height:auto;}
+  #previewWrap{padding:0 !important;overflow:visible !important;background:#fff !important;}
+  #sheets{zoom:1 !important;}
+  .sheet{margin:0 !important;box-shadow:none !important;break-after:page;page-break-after:always;}
+  .sheet:last-child{break-after:auto;page-break-after:auto;}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">字</span>申论行楷练习台 <span class="sub" id="metaInfo"></span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="daily" class="active">每日一页</button>
+    <button data-tab="quotes">金句库</button>
+    <button data-tab="terms">规范词</button>
+    <button data-tab="sheet">练习单·排版</button>
+    <button data-tab="records">打卡·生词本</button>
+    <button data-tab="help">说明</button>
+  </nav>
+</header>
+<main>
+  <aside id="panel"></aside>
+  <section id="previewWrap">
+    <div class="toolbar">
+      <button class="btn primary" id="btnPrint">🖨 打印 / 存 PDF</button>
+      <span class="zoom">缩放 <button id="zoomOut">−</button><b id="zoomVal">75%</b><button id="zoomIn">＋</button></span>
+      <span class="timerbox">限时抄写
+        <select id="timerMin"><option value="8" selected>8</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option></select> 分钟
+        <button class="btn small" id="btnTimer">开始</button>
+        <b id="timerDisp">00:00</b>
+      </span>
+      <span class="hint" id="sheetCount"></span>
+    </div>
+    <div id="sheets"></div>
+  </section>
+</main>
+<div id="drill" class="modal hidden"></div>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+/* ============================================================
+   申论行楷练习台 · 本地离线应用
+   数据来自 data.js（window.PRACTICE_DATA），由 miner/merge.py 生成
+   ============================================================ */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clip = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; };
+
+const DATA = window.PRACTICE_DATA || {quotes: [], terms: [], pairs: [], dictation: [], meta: {}};
+const QUOTES = DATA.quotes || [];
+const TERMS  = DATA.terms  || [];
+const PAIRS  = DATA.pairs  || [];
+const DICT   = DATA.dictation || [];
+const PARAS  = DATA.paragraphs || [];
+const TARGETS = {600: {q: 2, t: 4, p: 1}, 800: {q: 3, t: 6, p: 1}, 1000: {q: 4, t: 8, p: 1}};
+const THEME_LIST = ['作风建设','基层治理','民生服务','乡村振兴','改革发展','创新产业','生态绿色','文化文艺','法治建设','经济消费','对外开放','安全监管','教育青年','数字治理','党建'];
+
+/* ---------------- 状态 ---------------- */
+const state = {
+  tab: 'daily',
+  fontId: 'fzhx',
+  traceOp: 0.32,
+  showSource: true,
+  showDef: false,
+  quoteGrid: 'fangge',
+  termGrid: 'tianzige',
+  zoom: 0.75,
+  dailyQN: 2, dailyTN: 10, dailyTarget: 800,
+  sheet: {title: '申论行楷 · 每日一页', items: []},
+  qType: '全部', qTheme: '全部', qSearch: '',
+  quotesSel: new Set(),
+  termsSub: 'terms', tSearch: '',
+  termsSel: new Set(),
+  today: todayStr(),
+};
+
+const FONTS = [
+  {id: 'fzhx', name: '方正行楷简体（本机已装）', css: '"方正行楷简体","FZXingKai-Zh_GBK","STXingkai","KaiTi","楷体",serif'},
+  {id: 'stx',  name: '华文行楷 STXingkai（本机已装）', css: '"STXingkai","华文行楷","KaiTi",serif'},
+  {id: 'kai',  name: '楷体 KaiTi（对照用）', css: '"KaiTi","楷体","STKaiti",serif'},
+  {id: 'custom', name: '我上传的字体（推荐荆霄鹏行楷）', css: '"SLCustomFont","方正行楷简体","STXingkai",serif'},
+];
+
+const GRID_INFO = {
+  fangge:   {rowH: 7.8,  name: '申论方格'},
+  lines:    {rowH: 10.5, name: '横线格'},
+  tianzige: {rowH: 13.7, name: '田字格'},
+  mizige:   {rowH: 14.6, name: '米字格'},
+};
+
+/* ---------------- 工具 ---------------- */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function nowStr(){
+  const d = new Date();
+  return todayStr() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+function lsGet(key, def){ try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e){ return def; } }
+function lsSet(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+const loadRec   = () => lsGet('slxt_records', []);
+const saveRec   = a  => lsSet('slxt_records', a);
+const loadWrong = () => lsGet('slxt_wrong', []);
+const saveWrong = a  => lsSet('slxt_wrong', a);
+const loadRecent= () => lsGet('slxt_recent', {q: [], t: []});
+const saveRecent= o  => lsSet('slxt_recent', o);
+function loadPrefs(){
+  const p = lsGet('slxt_prefs', null);
+  if(!p) return;
+  Object.assign(state, {
+    fontId: p.fontId || state.fontId, traceOp: p.traceOp || state.traceOp,
+    showSource: p.showSource !== undefined ? p.showSource : true,
+    showDef: !!p.showDef, quoteGrid: p.quoteGrid || 'fangge', termGrid: p.termGrid || 'tianzige',
+    zoom: p.zoom || 0.75, dailyQN: p.dailyQN || 2, dailyTN: p.dailyTN || 10, dailyTarget: p.dailyTarget || 800,
+  });
+}
+function savePrefs(){
+  lsSet('slxt_prefs', {fontId: state.fontId, traceOp: state.traceOp, showSource: state.showSource,
+    showDef: state.showDef, quoteGrid: state.quoteGrid, termGrid: state.termGrid,
+    zoom: state.zoom, dailyQN: state.dailyQN, dailyTN: state.dailyTN, dailyTarget: state.dailyTarget});
+}
+function fmtSource(s){
+  if(!s) return '';
+  return `${s.paper} ${s.date} 第${s.page}版·${s.page_name || ''}`;
+}
+
+/* ---------------- 字体 ---------------- */
+function applyFont(){
+  const f = FONTS.find(x => x.id === state.fontId) || FONTS[0];
+  document.documentElement.style.setProperty('--practice-font', f.css);
+}
+async function loadCustomFont(file){
+  if(!file) return;
+  try {
+    const buf = await file.arrayBuffer();
+    const ff = new FontFace('SLCustomFont', buf);
+    await ff.load();
+    document.fonts.add(ff);
+    state.fontId = 'custom';
+    applyFont(); savePrefs();
+    toast('字体已载入：' + file.name);
+    renderPanel();
+  } catch(err){ toast('字体载入失败：' + err.message); }
+}
+function fontOptionsHTML(){
+  return FONTS.map(f => `<option value="${f.id}" ${state.fontId===f.id?'selected':''}>${esc(f.name)}</option>`).join('');
+}
+
+/* ============================================================
+   字帖排版（A4）
+   ============================================================ */
+function tgSVG(grid){
+  const d1 = '<line x1="50" y1="5" x2="50" y2="95"/><line x1="5" y1="50" x2="95" y2="50"/>';
+  const d2 = (grid === 'mizige') ? '<line x1="12" y1="12" x2="88" y2="88"/><line x1="88" y1="12" x2="12" y2="88"/>' : '';
+  return `<svg class="gsvg" viewBox="0 0 100 100" preserveAspectRatio="none"><g stroke="#cf837a" stroke-width="1.8" stroke-dasharray="5 4" fill="none">${d1}${d2}</g></svg>`;
+}
+function fangRow(chars, trace, ctr, cols, tag){
+  cols = cols || 25;
+  let cells = '';
+  for(let k=0;k<cols;k++){
+    const ch = chars[k] || '';
+    cells += `<div class="cell fg">${ch ? `<span class="ch${trace?' trace':''}">${esc(ch)}</span>` : ''}</div>`;
+  }
+  let mark = '';
+  if(ctr){
+    const before = Math.floor(ctr.n / 100); ctr.n += cols;
+    const after = Math.floor(ctr.n / 100);
+    if(after > before) mark = `<span class="mark">${after*100}字</span>`;
+  }
+  return `<div class="rw">${tag ? `<span class="ptag">${esc(tag)}</span>` : ''}${cells}${mark}</div>`;
+}
+function lineRow(chars, trace, tag){
+  return `<div class="lrow">${tag ? `<span class="ptag">${esc(tag)}</span>` : ''}${chars && chars.length ? `<span class="ltext${trace?' trace':''}">${esc(chars.join(''))}</span>` : ''}</div>`;
+}
+function tgRow(chars, trace, grid, tag){
+  let c = '';
+  for(const ch of chars){
+    c += `<div class="cell tg">${tgSVG(grid)}${ch ? `<span class="ch${trace?' trace':''}">${esc(ch)}</span>` : ''}</div>`;
+  }
+  return `<div class="rw">${tag ? `<span class="ptag">${esc(tag)}</span>` : ''}${c}</div>`;
+}
+function groupKey(it){ return it.kind === 'quote' ? 'quote' : it.kind === 'term' ? 'term' : it.kind === 'pair' ? 'pair' : it.kind === 'para' ? 'para' : 'dict'; }
+function groupTitle(g){
+  if(g === 'quote') return '金句抄写 · ' + (state.quoteGrid === 'fangge' ? '申论方格（每行25字）' : '横线格');
+  if(g === 'term')  return '规范词描红 · ' + GRID_INFO[state.termGrid].name;
+  if(g === 'para')  return '限时抄写 · 评论段落（行楷速写·全空方格）';
+  if(g === 'pair')  return '口语 → 规范词（默写）';
+  return '看释义写规范词（默写）';
+}
+function quoteParts(mode){
+  if(mode === '描红+临写+默写') return [['描红','描'],['临写','临'],['空白','默']];
+  const tag = mode === '描红' ? '描' : mode === '临写' ? '临' : mode === '空白' ? '空' : '';
+  return [[mode, tag]];
+}
+function quoteBlock(it){
+  const q = it.ref, mode = it.mode || '描红', grid = state.quoteGrid;
+  const chars = Array.from(q.text || '');
+  const src = state.showSource ? fmtSource(q.source) : '';
+  const head = `<div class="bmeta"><span>${esc(q.type || '金句')} · ${esc(mode)}</span><span class="bsrc">${esc(src)}</span></div>`;
+  const parts = quoteParts(mode);
+  if(grid === 'fangge'){
+    const cols = 25, lines = [];
+    for(let i=0;i<chars.length;i+=cols) lines.push(chars.slice(i, i+cols));
+    const rows = [];
+    parts.forEach(([pm, tag]) => {
+      let first = true;
+      const push = (r) => { rows.push({chars: r.chars, trace: r.trace, tag: first ? tag : ''}); first = false; };
+      if(pm === '临写'){ lines.forEach(() => push({chars:[], trace:false})); }
+      else if(pm === '描红'){ lines.forEach(c => push({chars:c, trace:true})); }
+      else { lines.forEach(() => push({chars:[], trace:false})); }
+    });
+    const rowH = GRID_INFO.fangge.rowH;
+    return { h: 6.2 + rows.length * rowH + 2.6,
+      render: ctr => head + `<div class="gwrap"><div class="grid fg">` + rows.map(r => fangRow(r.chars, r.trace, ctr, cols, r.tag)).join('') + `</div></div>` };
+  } else {
+    const per = 23, lines = [];
+    for(let i=0;i<chars.length;i+=per) lines.push(chars.slice(i, i+per));
+    const rows = [];
+    parts.forEach(([pm, tag]) => {
+      let first = true;
+      const push = (r) => { rows.push({chars: r.chars, trace: r.trace, tag: first ? tag : ''}); first = false; };
+      if(pm === '临写'){ lines.forEach(() => push({chars:[], trace:false})); }
+      else if(pm === '描红'){ lines.forEach(c => push({chars:c, trace:true})); }
+      else { lines.forEach(() => push({chars:[], trace:false})); }
+    });
+    const rowH = GRID_INFO.lines.rowH;
+    return { h: 6.2 + rows.length * rowH + 2.6,
+      render: () => head + `<div class="lines">` + rows.map(r => lineRow(r.chars, r.trace, r.tag)).join('') + `</div>` };
+  }
+}
+function termRowsFor(t, mode){
+  const chars = Array.from(t.term || t.word || '');
+  if(mode === '描红+临写+默写') return [{chars: chars, trace: true, tag: '描'}, {chars: chars.map(()=> ''), trace: false, tag: '临'}, {chars: chars.map(()=> ''), trace: false, tag: '默'}];
+  if(mode === '描红') return [{chars: chars, trace: true, tag: ''}];
+  return [{chars: [], trace: false, tag: ''}];
+}
+function termPairBlock(a, b){
+  const grid = state.termGrid, rowH = GRID_INFO[grid].rowH, mi = grid === 'mizige' ? ' mi' : '';
+  const ra = termRowsFor(a.ref, a.mode || '描红');
+  const rb = b ? termRowsFor(b.ref, b.mode || '描红') : [];
+  const n = Math.max(ra.length, rb.length, 1);
+  let rows = '';
+  for(let r=0; r<n; r++){
+    const la = ra[r] ? tgRow(ra[r].chars, ra[r].trace, grid, ra[r].tag) : '';
+    const lb = rb[r] ? tgRow(rb[r].chars, rb[r].trace, grid, rb[r].tag) : '';
+    rows += `<div class="trow">${la}${lb ? '<span class="tgap"></span>' + lb : ''}</div>`;
+  }
+  let def = '';
+  if(state.showDef){
+    const d = [];
+    if(a.ref.definition) d.push(esc(a.ref.term) + '：' + esc(a.ref.definition));
+    if(b && b.ref.definition) d.push(esc(b.ref.term) + '：' + esc(b.ref.definition));
+    if(d.length) def = `<div class="bdef">${d.join('　｜　')}</div>`;
+  }
+  return { h: n * rowH + 1.6 + (def ? 4.2 : 0),
+    render: () => `<div class="gwrap left"><div class="grid tg${mi}">${rows}</div></div>${def}` };
+}
+function paraBlocks(it){
+  const p = it.ref;
+  const chars = Array.from(p.text || '');
+  const cols = 25;
+  const lines = [];
+  for(let i=0; i<chars.length; i+=cols) lines.push(chars.slice(i, i+cols));
+  if(!lines.length) lines.push([]);
+  const src = state.showSource ? fmtSource(p.source) : '';
+  const LH = 6.6, GH = GRID_INFO.fangge.rowH, CHUNK = 4;
+  const out = [];
+  for(let s0=0; s0<lines.length; s0+=CHUNK){
+    const part = lines.slice(s0, s0+CHUNK);
+    const head = s0 === 0
+      ? `<div class="bmeta"><span>限时抄写 · 段落（${chars.length} 字）· 原文逐行对照</span><span class="bsrc">${esc(src)}</span></div>`
+      : '';
+    const h = (s0 === 0 ? 6.4 : 0.6) + part.length * (LH + GH);
+    out.push({ h, render: ctr => head + '<div class="gwrap"><div class="grid fg">' + part.map(ls => {
+      let srcRow = '<div class="psrc">';
+      for(let c=0; c<cols; c++) srcRow += `<i${ls[c] ? '' : ' class="sp"'}>${esc(ls[c] || '·')}</i>`;
+      srcRow += '</div>';
+      return srcRow + fangRow([], false, ctr, cols, '');
+    }).join('') + '</div></div>' });
+  }
+  return out;
+}
+function answerCells(ans){
+  const parts = String(ans || '').split(/[\/／]/).map(x => x.trim()).filter(Boolean);
+  return Math.max.apply(null, parts.map(p => Array.from(p).length).concat([1]));
+}
+function promptBlock(title, prompt, ansObj, it){
+  const grid = state.termGrid, rowH = GRID_INFO[grid].rowH;
+  const need = answerCells(ansObj);
+  const perRow = 6, rows = Math.ceil(need / perRow);
+  const pLines = Math.max(1, Math.ceil(Array.from(String(prompt)).length / 44));
+  const answer = state.showDef ? `<div class="bdef">答案：${esc(ansObj)}</div>` : '';
+  const h = 5 + pLines * 4.6 + 2 + rows * (rowH + 0.8) + (answer ? 4.2 : 0);
+  return { h: h + 2,
+    render: () => `<div class="bmeta"><span>${esc(title)} · 默写</span><span class="bsrc"></span></div>
+      <div class="prompt">${esc(prompt)}</div>
+      <div class="gwrap left"><div class="grid tg ${grid === 'mizige' ? 'mi' : ''}">` +
+      Array.from({length: rows}).map((_, r) => {
+        const n = Math.min(perRow, need - r * perRow);
+        return tgRow(Array.from({length: n}).fill(''), false, grid);
+      }).join('') + `</div></div>${answer}` };
+}
+function buildBlocks(){
+  const items = state.sheet.items;
+  const blocks = []; let lastGroup = null, groupNo = 0, i = 0;
+  while(i < items.length){
+    const it = items[i];
+    const g = groupKey(it);
+    if(g !== lastGroup){
+      groupNo++;
+      const no = ['一','二','三','四','五','六','七','八','九','十'][groupNo-1] || String(groupNo);
+      blocks.push({ h: 9.2, ghead: true, html: `<div class="ghead"><span class="gno">${no}</span>${esc(groupTitle(g))}</div>` });
+      lastGroup = g;
+    }
+    if(it.kind === 'term'){
+      const grp = [];
+      while(i < items.length && items[i].kind === 'term'){ grp.push(items[i]); i++; }
+      for(let k = 0; k < grp.length; ){
+        const a = grp[k], b = grp[k+1];
+        const la = Array.from(a.ref.term || '').length;
+        const lb = b ? Array.from(b.ref.term || '').length : 0;
+        if(b && la + lb <= 12){ blocks.push(termPairBlock(a, b)); k += 2; }
+        else { blocks.push(termPairBlock(a, null)); k += 1; }
+      }
+      continue;
+    }
+    if(it.kind === 'quote') blocks.push(quoteBlock(it));
+    else if(it.kind === 'para') blocks.push.apply(blocks, paraBlocks(it));
+    else if(it.kind === 'pair') blocks.push(promptBlock('口语 → 规范词', '材料原话：' + it.ref.oral, it.ref.formal, it));
+    else blocks.push(promptBlock('看释义写规范词', it.ref.def, it.ref.word, it));
+    i++;
+  }
+  return blocks;
+}
+function sheetCharCount(){
+  let n = 0;
+  for(const it of state.sheet.items){
+    if(it.kind === 'quote') n += Array.from(it.ref.text || '').length;
+    else if(it.kind === 'term') n += Array.from(it.ref.term || it.ref.word || '').length;
+    else if(it.kind === 'para') n += Array.from(it.ref.text || '').length;
+    else if(it.kind === 'pair') n += answerCells(it.ref.formal);
+    else n += answerCells(it.ref.word);
+  }
+  return n;
+}
+function sheetSummary(){
+  const c = {};
+  for(const it of state.sheet.items){ const g = groupKey(it); c[g] = (c[g] || 0) + 1; }
+  const parts = [];
+  if(c.quote) parts.push('金句 ' + c.quote + ' 句');
+  if(c.term)  parts.push('规范词 ' + c.term + ' 个');
+  if(c.para)  parts.push('限时抄写段 ' + c.para + ' 段');
+  if(c.pair)  parts.push('口语→规范词 ' + c.pair + ' 组');
+  if(c.dict)  parts.push('听写 ' + c.dict + ' 条');
+  return parts.join(' + ') + `（共 ${state.sheet.items.length} 项，约 ${sheetCharCount()} 字）`;
+}
+function sheetHeadHTML(pi, pn){
+  const d = state.today;
+  const pg = pn > 1 ? `<span class="sh-r" style="margin-right:5mm">第 ${pi+1}/${pn} 页</span>` : '';
+  return `<div class="sheet-head">
+    <div class="sh-l"><span class="sh-title">${esc(state.sheet.title || '申论行楷练习纸')}</span></div>
+    <div style="display:flex;align-items:flex-end">${pg}<span class="sh-r">日期：${d}　　姓名：__________　　用时：____ 分 ____ 秒</span></div>
+  </div>`;
+}
+function renderSheets(){
+  const blocks = buildBlocks();
+  const CAP = 268; // mm，A4 内高减去页眉页脚
+  const pages = []; let cur = [], used = 0;
+  let curGroup = null;
+  for(const b of blocks){
+    if(b.ghead) curGroup = b.html;
+    if(cur.length && used + b.h > CAP){
+      pages.push({blocks: cur}); cur = []; used = 0;
+      if(curGroup && !b.ghead){ cur.push({h: 9.2, html: curGroup}); used += 9.2; }
+    }
+    cur.push(b); used += b.h;
+  }
+  if(cur.length) pages.push({blocks: cur});
+  if(!pages.length) pages.push({blocks: []});
+  const totalChars = sheetCharCount();
+  let html = '';
+  pages.forEach((pg, pi) => {
+    const ctr = {n: 0};
+    const body = pg.blocks.map(b => b.render ? b.render(ctr) : b.html).join('');
+    html += `<div class="sheet" style="--trace-op:${state.traceOp}">${sheetHeadHTML(pi, pages.length)}<div class="sheet-body">${body || '<div class="empty">练习单是空的<br><small>去左侧「每日一页 / 金句库 / 规范词」添加内容</small></div>'}</div><div class="sheet-foot"><span>申论行楷练习台 · 行楷练卷面</span><span>${totalChars ? '本练习约 ' + totalChars + ' 字' : ''}</span></div></div>`;
+  });
+  $('#sheets').innerHTML = html;
+  $('#sheets').style.zoom = state.zoom;
+  const cnt = $('#sheetCount');
+  if(cnt) cnt.textContent = `${pages.length} 页 · 约 ${totalChars} 字`;
+}
+
+/* ============================================================
+   每日一页
+   ============================================================ */
+function genDaily(){
+  const preset = TARGETS[state.dailyTarget] || TARGETS[800];
+  const recent = loadRecent();
+  const qRecent = new Set(recent.q || []);
+  const tRecent = new Set(recent.t || []);
+  const paRecent = new Set(recent.pa || []);
+  // 金句：避开最近用过的
+  let pool = QUOTES.filter(q => !qRecent.has(q.id));
+  if(pool.length < preset.q) pool = QUOTES.slice();
+  const qs = shuffle(pool.slice()).slice(0, Math.min(preset.q, QUOTES.length));
+  // 规范词：高频池里随机（count 前 220），避开最近
+  const topPool = TERMS.slice(0, Math.min(220, TERMS.length));
+  let tpool = topPool.filter(t => !tRecent.has(t.term));
+  if(tpool.length < preset.t) tpool = topPool.slice();
+  const ts = shuffle(tpool.slice()).slice(0, Math.min(preset.t, TERMS.length));
+  // 限时抄写段落
+  let pas = [];
+  if(PARAS.length){
+    let pp = PARAS.filter(p => !paRecent.has(p.id));
+    if(!pp.length) pp = PARAS.slice();
+    pas = shuffle(pp.slice()).slice(0, Math.min(preset.p, PARAS.length));
+  }
+  const items = [];
+  qs.forEach(q => items.push({kind: 'quote', ref: q, mode: '描红+临写+默写'}));
+  ts.forEach(t => items.push({kind: 'term', ref: t, mode: '描红+临写+默写'}));
+  pas.forEach(p => items.push({kind: 'para', ref: p, mode: '抄写'}));
+  state.sheet = {title: '申论行楷 · 每日一页', items};
+
+  const nq = (recent.q || []).concat(qs.map(q => q.id)).slice(-24);
+  const nt = (recent.t || []).concat(ts.map(t => t.term)).slice(-80);
+  const npa = (recent.pa || []).concat(pas.map(p => p.id)).slice(-20);
+  saveRecent({q: nq, t: nt, pa: npa});
+  renderSheets();
+  renderPanel();
+}
+function currentModeList(it){
+  if(it.kind === 'term') return ['描红+临写+默写','描红','空白'];
+  if(it.kind === 'para') return ['抄写'];
+  if(it.kind === 'quote') return ['描红+临写+默写','描红','临写','空白'];
+  return ['描红','临写','空白'];
+}
+
+/* ============================================================
+   左侧面板渲染
+   ============================================================ */
+function renderPanel(){
+  const p = $('#panel'); const sp = p.scrollTop;
+  let html = '';
+  if(state.tab === 'daily') html = panelDaily();
+  else if(state.tab === 'quotes') html = panelQuotes();
+  else if(state.tab === 'terms') html = panelTerms();
+  else if(state.tab === 'sheet') html = panelSheet();
+  else if(state.tab === 'records') html = panelRecords();
+  else html = panelHelp();
+  p.innerHTML = html;
+  p.scrollTop = sp;
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+}
+
+function panelDaily(){
+  const t = state.dailyTarget || 800;
+  const total = sheetCharCount();
+  return `<section class="psec">
+    <h2>每日一页</h2>
+    <p class="hint">按「考场 800 字」配量：规范词 描1+临1+默1（田字格，两词一行）、金句 描1+临1+默1（申论方格）、评论段落限时抄写（全空方格 + 计时 8 分钟）。</p>
+    <div class="row2">
+      <label>每日目标字数
+        <select id="dailyTarget">
+          <option value="600" ${t===600?'selected':''}>600 字（2 句 + 4 词 + 1 段）</option>
+          <option value="800" ${t===800?'selected':''}>800 字（3 句 + 6 词 + 1 段）</option>
+          <option value="1000" ${t===1000?'selected':''}>1000 字（4 句 + 8 词 + 1 段）</option>
+        </select>
+      </label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" data-act="daily-new">重新生成每日一页</button>
+      <button class="btn" data-act="sheet-clear">清空练习单</button>
+    </div>
+    <div class="card"><b>今日书写量：</b>约 ${total} 字 / 目标 ${t} 字 ${total >= t ? '✅' : '（差 ' + (t - total) + ' 字，可去金句库再加几句）'}<br><b>当前练习单：</b>${state.sheet.items.length ? esc(sheetSummary()) : '（空）'}</div>
+    <p class="hint">模式说明：描＝灰字描红热身；临＝看上一行范字写；默＝只给空格写。可在「练习单·排版」逐项改模式、换字体、换格子。</p>
+  </section>`;
+}
+
+function filteredQuotes(){
+  const kw = state.qSearch.trim();
+  return QUOTES.filter(q => {
+    if(state.qType !== '全部' && q.type !== state.qType) return false;
+    if(state.qTheme !== '全部' && !(q.themes || []).includes(state.qTheme)) return false;
+    if(kw){
+      const hay = q.text + ' ' + (q.themes || []).join(' ') + ' ' + (q.note || '') + ' ' + (q.source ? (q.source.paper + q.source.date) : '');
+      if(hay.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+}
+function quoteListHTML(){
+  const list = filteredQuotes();
+  if(!list.length) return '<p class="hint">没有符合条件的金句。</p>';
+  return list.map(q => {
+    const s = q.source || {};
+    const tags = (q.themes || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+    const on = state.quotesSel.has(q.id) ? 'checked' : '';
+    return `<label class="qcard">
+      <input type="checkbox" data-qcheck="${esc(q.id)}" ${on}>
+      <div class="qbody">
+        <div class="qtext">${esc(q.text)}</div>
+        <div class="qmeta"><span class="tag t-${esc(q.type||'观点')}">${esc(q.type||'观点')}</span>${tags} ${esc(s.paper||'')} ${esc(s.date||'')} 第${esc(s.page||'')}版·${esc(s.page_name||'')}</div>
+      </div>
+    </label>`;
+  }).join('');
+}
+function panelQuotes(){
+  const types = ['全部','观点','对策','比喻','排比','引用'];
+  return `<section class="psec">
+    <h2>金句库 <small>共 ${QUOTES.length} 句（已入库）</small></h2>
+    <div class="filters">
+      <select id="qType">${types.map(t => `<option ${state.qType===t?'selected':''}>${t}</option>`).join('')}</select>
+      <select id="qTheme"><option ${state.qTheme==='全部'?'selected':''}>全部</option>${THEME_LIST.map(t => `<option ${state.qTheme===t?'selected':''}>${t}</option>`).join('')}</select>
+      <input id="qSearch" type="search" placeholder="搜句子 / 主题 / 出处" value="${esc(state.qSearch)}">
+    </div>
+    <div class="applybar">
+      <label>加入练习单用 <select id="qMode"><option>描红+临写+默写</option><option>临写</option><option>描红</option><option>空白</option></select></label>
+      <button class="btn primary" data-act="quotes-apply">加入练习单（<b id="qSelN">${state.quotesSel.size}</b>）</button>
+    </div>
+    <div id="qList" class="qlist">${quoteListHTML()}</div>
+  </section>`;
+}
+
+function matchTermSearch(s, kw){ return !kw || String(s || '').indexOf(kw) >= 0; }
+function termListHTML(){
+  const kw = state.tSearch.trim();
+  if(state.termsSub === 'terms'){
+    const list = TERMS.filter(t => matchTermSearch(t.term + ' ' + t.definition + ' ' + (t.scene||''), kw));
+    if(!list.length) return '<p class="hint">没搜到。</p>';
+    return list.slice(0, 300).map(t => {
+      const key = 't:' + t.term;
+      const on = state.termsSel.has(key) ? 'checked' : '';
+      return `<label class="tcard">
+        <input type="checkbox" data-tcheck="${esc(key)}" ${on}>
+        <div><div class="tword">${esc(t.term)}</div>
+        <div class="tdef">${esc(t.definition || '')}</div>
+        <div class="tmeta">${esc(t.scene || '')}${t.count ? ' · 出现' + t.count + '次' : ''}</div></div>
+      </label>`;
+    }).join('');
+  }
+  if(state.termsSub === 'pairs'){
+    const list = PAIRS.map((p, i) => ({p, i})).filter(o => matchTermSearch(o.p.oral + ' ' + o.p.formal + ' ' + o.p.cat, kw));
+    if(!list.length) return '<p class="hint">没搜到。</p>';
+    return list.slice(0, 300).map(({p, i}) => {
+      const key = 'p:' + i;
+      const on = state.termsSel.has(key) ? 'checked' : '';
+      return `<label class="tcard">
+        <input type="checkbox" data-tcheck="${esc(key)}" ${on}>
+        <div><div class="tdef" style="color:#5b6270">${esc(p.oral)}</div>
+        <div class="tword" style="color:var(--accent)">→ ${esc(p.formal)}</div>
+        <div class="tmeta">${esc(p.cat || '')}</div></div>
+      </label>`;
+    }).join('');
+  }
+  // dictation
+  const list = DICT.map((d, i) => ({d, i})).filter(o => matchTermSearch(o.d.word + ' ' + o.d.def, kw));
+  if(!list.length) return '<p class="hint">没搜到。</p>';
+  return list.slice(0, 300).map(({d, i}) => {
+    const key = 'd:' + i;
+    const on = state.termsSel.has(key) ? 'checked' : '';
+    return `<label class="tcard">
+      <input type="checkbox" data-tcheck="${esc(key)}" ${on}>
+      <div><div class="tword">${esc(d.word)}</div>
+      <div class="tdef">${esc(d.def)}</div>
+      <div class="tmeta">${esc(d.bank || '')}</div></div>
+    </label>`;
+  }).join('');
+}
+function panelTerms(){
+  const sub = state.termsSub;
+  const selPrefix = sub === 'terms' ? 't:' : sub === 'pairs' ? 'p:' : 'd:';
+  let selCount = 0; state.termsSel.forEach(k => { if(k.indexOf(selPrefix) === 0) selCount++; });
+  const applybar = sub === 'dictation'
+    ? `<div class="applybar"><button class="btn primary" data-act="drill-start">开始听写</button><span class="hint">看释义 → 默写规范词（写错的自动进生词本）</span></div>`
+    : `<div class="applybar"><label>加入练习单用 <select id="tMode"><option>描红+临写+默写</option><option>描红</option><option>空白</option></select></label>
+       <button class="btn primary" data-act="terms-apply">加入练习单（<b id="tSelN">${selCount}</b>）</button></div>`;
+  return `<section class="psec">
+    <h2>规范词库 <small>高频 ${TERMS.length} · 口语映射 ${PAIRS.length} · 听写 ${DICT.length}</small></h2>
+    <div class="subtabs">
+      <button data-act="terms-sub" data-sub="terms" class="${sub==='terms'?'on':''}">高频规范词</button>
+      <button data-act="terms-sub" data-sub="pairs" class="${sub==='pairs'?'on':''}">口语→规范词</button>
+      <button data-act="terms-sub" data-sub="dictation" class="${sub==='dictation'?'on':''}">听写库</button>
+    </div>
+    <input id="tSearch" type="search" placeholder="搜词条 / 释义 / 口语" value="${esc(state.tSearch)}">
+    ${applybar}
+    <div id="tList" class="tlist">${termListHTML()}</div>
+  </section>`;
+}
+
+function panelSheet(){
+  const s = state.sheet;
+  const items = s.items.map((it, i) => {
+    const label = it.kind === 'quote' ? it.ref.text
+      : it.kind === 'term' ? it.ref.term
+      : it.kind === 'para' ? ('段落：' + clip(it.ref.text, 30))
+      : it.kind === 'pair' ? (it.ref.oral + ' → ' + it.ref.formal)
+      : ('释义 → ' + it.ref.word);
+    const modes = currentModeList(it);
+    return `<div class="sitem">
+      <div class="srow"><span class="sidx">${i+1}</span><span class="stext">${esc(clip(label, 40))}</span></div>
+      <div class="srow2">
+        <select data-item-mode="${i}">${modes.map(m => `<option ${it.mode===m?'selected':''}>${m}</option>`).join('')}</select>
+        <button class="mini" data-act="item-up" data-i="${i}">↑</button>
+        <button class="mini" data-act="item-down" data-i="${i}">↓</button>
+        <button class="mini danger" data-act="item-del" data-i="${i}">删</button>
+      </div>
+    </div>`;
+  }).join('');
+  return `<section class="psec">
+    <h2>练习单 · 排版设置</h2>
+    <label class="full">练习纸标题<input id="sheetTitle" type="text" value="${esc(s.title)}"></label>
+    <div class="row2">
+      <label>行楷字体<select id="fontSel">${fontOptionsHTML()}</select></label>
+      <label>金句格子
+        <select id="quoteGrid">
+          <option value="fangge" ${state.quoteGrid==='fangge'?'selected':''}>申论方格（25格/行）</option>
+          <option value="lines" ${state.quoteGrid==='lines'?'selected':''}>横线格</option>
+        </select>
+      </label>
+    </div>
+    <div class="row2">
+      <label>规范词格子
+        <select id="termGrid">
+          <option value="tianzige" ${state.termGrid==='tianzige'?'selected':''}>田字格</option>
+          <option value="mizige" ${state.termGrid==='mizige'?'selected':''}>米字格</option>
+        </select>
+      </label>
+      <label>描红浓度 <span id="traceVal">${Math.round(state.traceOp*100)}%</span>
+        <input type="range" id="traceOp" min="0.15" max="0.6" step="0.01" value="${state.traceOp}">
+      </label>
+    </div>
+    <div class="uploadrow">
+      <label class="btn small">载入本机行楷字体（.ttf/.otf）<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" hidden></label>
+      <span class="hint" id="fontHint">推荐：荆霄鹏硬笔行楷 / 吴玉生行楷</span>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="showSource" ${state.showSource?'checked':''}> 金句标注出处</label>
+      <label><input type="checkbox" id="showDef" ${state.showDef?'checked':''}> 显示词义 / 默写答案</label>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" data-act="print">打印 / 存 PDF</button>
+      <button class="btn" data-act="sheet-clear">清空练习单</button>
+    </div>
+    <h3>练习单（${s.items.length} 项 · 约 ${sheetCharCount()} 字）</h3>
+    <div class="slist">${items || '<p class="hint">练习单是空的：去「每日一页」「金句库」「规范词」里添加内容。</p>'}</div>
+  </section>`;
+}
+
+function panelRecords(){
+  const rec = loadRec(), wrong = loadWrong();
+  const chars = rec.reduce((a, b) => a + (b.chars || 0), 0);
+  const mins = rec.reduce((a, b) => a + (b.minutes || 0), 0);
+  const avg = mins > 0 ? Math.round(chars / mins) : 0;
+  const recHtml = rec.slice(-12).reverse().map(r =>
+    `<div class="rec"><span>${esc(r.t)}</span><span>${r.chars} 字 · ${r.minutes} 分 · ${r.cpm} 字/分</span></div>`).join('')
+    || '<p class="hint">还没有记录：右侧工具栏「限时抄写」开始计时，练完自动记一笔。</p>';
+  const wrongHtml = wrong.map((w, i) =>
+    `<div class="rec"><span style="flex:1">${esc(w.word)}</span><button class="mini danger" data-act="wrong-del" data-i="${i}">删</button></div>`).join('')
+    || '<p class="hint">生词本为空（听写或默写写错的词会自动进来）。</p>';
+  return `<section class="psec">
+    <h2>打卡 · 生词本</h2>
+    <div class="stats">
+      <div class="stat"><b>${rec.length}</b><span>练习次数</span></div>
+      <div class="stat"><b>${chars}</b><span>累计字数</span></div>
+      <div class="stat"><b>${avg}</b><span>平均字/分</span></div>
+      <div class="stat"><b>${wrong.length}</b><span>生词本</span></div>
+    </div>
+    <div class="btnrow"><button class="btn" data-act="records-add">手动记一笔</button><button class="btn" data-act="records-clear">清空练习记录</button></div>
+    <h3>最近练习</h3>
+    <div class="rec-list">${recHtml}</div>
+    <h3>生词本</h3>
+    <div class="btnrow">
+      <button class="btn" data-act="wrong-practice">把生词做成默写练习单</button>
+      <button class="btn" data-act="wrong-clear">清空生词本</button>
+    </div>
+    <div class="rec-list">${wrongHtml}</div>
+  </section>`;
+}
+
+function panelHelp(){
+  return `<section class="psec">
+    <h2>使用说明</h2>
+    <h3>1. 怎么用</h3>
+    <p class="hint">①「每日一页」按每日目标（600/800/1000 字）自动配：3 句金句（描+临+默）+ 6 个规范词（描+临+默，田字格两词一行）+ 1 段 200 多字评论段（限时抄写）；直接打印；<br>
+    ② 想加练：在「金句库」「规范词」里勾选 → 加入练习单 → 在「练习单·排版」调模式和格子 → 打印；<br>
+    ③ 右侧工具栏「限时抄写」可计时，练完自动算字/分并记进「打卡」。</p>
+    <h3>2. 打印设置（重要）</h3>
+    <p class="hint">点「打印 / 存 PDF」→ 纸张 A4、缩放 100%、边距「无 / 默认」、勾选「背景图形」；目标选「另存为 PDF」即可存档。每张纸自动分页。</p>
+    <h3>3. 字体（行楷）</h3>
+    <p class="hint">默认「方正行楷简体」（本机已装），也可切「华文行楷」。想用考场最贴的「荆霄鹏硬笔行楷 / 吴玉生行楷」，在「练习单·排版」里载入字体文件（.ttf/.otf）即可，字体只在本机用。</p>
+    <h3>4. 格子纸</h3>
+    <p class="hint">金句：申论方格（每行 25 字、每 100 字有 ▲ 提示）或横线格；规范词：田字格 / 米字格。模式：描红（灰字跟着描）、临写（一行范字 + 一行空行）、空白（默写/抄写），以及「描红+临写+默写」三遍（格子左侧有 描/临/默 小标）。每日页末的「限时抄写」段：原文大字逐行对齐在方格上方，照着抄进空格。</p>
+    <h3>5. 金句库怎么更新</h3>
+    <p class="hint">「每周挖掘」流程读取你本地的报纸 PDF 目录（见 <code>miner/scan.py --paper-root</code>），规则初筛 + 评审定稿（每期约 40 句）后并入金句库，本页刷新即可看到。规则见项目内 <code>规则.md</code>，文字逐字回链校验，不改写原文。</p>
+    <h3>6. 数据与目录</h3>
+    <p class="hint">项目目录：index.html（本页）、data.js（数据包）、data\golden.json（金句库）、data\terms.json（规范词）、runs\（入库记录）、miner\（scan.py / merge.py）。打卡与生词本存在浏览器 localStorage，换浏览器不会带过去。</p>
+  </section>`;
+}
+
+/* ============================================================
+   动作
+   ============================================================ */
+function applyQuotes(){
+  if(!state.quotesSel.size){ toast('先在列表里勾选金句'); return; }
+  const mode = ($('#qMode') && $('#qMode').value) || '临写';
+  const items = [];
+  state.quotesSel.forEach(id => { const q = QUOTES.find(x => x.id === id); if(q) items.push({kind: 'quote', ref: q, mode}); });
+  state.sheet = {title: '申论行楷练习纸', items};
+  state.quotesSel.clear();
+  renderSheets(); renderPanel();
+  toast(`已把 ${items.length} 句加入练习单`);
+  state.tab = 'sheet'; renderPanel();
+}
+function applyTerms(){
+  const sub = state.termsSub;
+  const prefix = sub === 'terms' ? 't:' : sub === 'pairs' ? 'p:' : 'd:';
+  const keys = Array.from(state.termsSel).filter(k => k.indexOf(prefix) === 0);
+  if(!keys.length){ toast('先在列表里勾选词条'); return; }
+  const mode = ($('#tMode') && $('#tMode').value) || '描红';
+  const items = [];
+  keys.forEach(k => {
+    const idx = +k.slice(2);
+    if(sub === 'terms' && TERMS[idx]) items.push({kind: 'term', ref: TERMS[idx], mode});
+    else if(sub === 'pairs' && PAIRS[idx]) items.push({kind: 'pair', ref: PAIRS[idx], mode: '空白'});
+    else if(sub === 'dictation' && DICT[idx]) items.push({kind: 'dict', ref: DICT[idx], mode: '空白'});
+  });
+  // 用 index 键更稳：重建 key 基于 find
+  state.sheet = {title: '申论行楷练习纸', items};
+  state.termsSel.clear();
+  renderSheets();
+  toast(`已把 ${items.length} 项加入练习单`);
+  state.tab = 'sheet'; renderPanel();
+}
+function applyTermsBySearch(){
+  // 占位：当前用 index 键（见 termListHTML 的 key 生成）—— 统一改为按 index
+}
+
+/* 由于 termListHTML 现在用 't:'+term / 'p:'+i / 'd:'+i，这里统一解析 */
+function parseTermKey(k){
+  const rest = k.slice(2);
+  const idx = +rest;
+  if(k.indexOf('p:') === 0) return PAIRS[idx] ? {kind: 'pair', ref: PAIRS[idx], mode: '空白'} : null;
+  if(k.indexOf('d:') === 0) return DICT[idx] ? {kind: 'dict', ref: DICT[idx], mode: '空白'} : null;
+  const t = TERMS.find(x => x.term === rest);
+  return t ? {kind: 'term', ref: t, mode: '描红'} : null;
+}
+function doApplyTerms(){
+  if(!state.termsSel.size){ toast('先在列表里勾选词条'); return; }
+  const mode = ($('#tMode') && $('#tMode').value) || '描红';
+  const items = [];
+  state.termsSel.forEach(k => {
+    let it = null;
+    if(k.indexOf('t:') === 0){ const t = TERMS.find(x => x.term === k.slice(2)); if(t) it = {kind: 'term', ref: t, mode}; }
+    else if(k.indexOf('p:') === 0){ const p = PAIRS[+k.slice(2)]; if(p) it = {kind: 'pair', ref: p, mode: '空白'}; }
+    else if(k.indexOf('d:') === 0){ const d = DICT[+k.slice(2)]; if(d) it = {kind: 'dict', ref: d, mode: '空白'}; }
+    if(it) items.push(it);
+  });
+  if(!items.length){ toast('没有有效词条'); return; }
+  state.sheet = {title: '申论行楷练习纸', items};
+  state.termsSel.clear();
+  renderSheets();
+  state.tab = 'sheet'; renderPanel();
+  toast(`已把 ${items.length} 项加入练习单`);
+}
+
+/* ---------- 听写 ---------- */
+let drill = null;
+function matchAny(s, kw){ return !kw || String(s || '').indexOf(kw) >= 0; }
+function startDrill(){
+  const kw = state.tSearch.trim();
+  const selected = Array.from(state.termsSel).filter(k => k.indexOf('d:') === 0).map(k => DICT[+k.slice(2)]).filter(Boolean);
+  let pool = selected.length ? selected : DICT.filter(d => matchAny(d.word + ' ' + d.def, kw));
+  if(!pool.length){ toast('没有可听写的词条'); return; }
+  drill = {pool: shuffle(pool.slice()), i: 0, wrong: 0, right: 0, phase: 'ask', reveal: ''};
+  renderDrill();
+}
+function renderDrill(){
+  const el = $('#drill');
+  if(!drill){ el.classList.add('hidden'); el.innerHTML = ''; return; }
+  el.classList.remove('hidden');
+  const total = drill.pool.length;
+  if(drill.i >= total){
+    el.innerHTML = `<div class="mbox">
+      <h3>听写完成</h3>
+      <div class="mprog">共 ${total} 个 · 写对 ${drill.right} · 写错 ${drill.wrong}</div>
+      <div class="mdef">写错的词已经进「打卡·生词本」，下次可以单独复练。</div>
+      <div class="mrow"><button class="btn primary" data-dact="close">结束</button></div>
+    </div>`;
+    return;
+  }
+  const cur = drill.pool[drill.i];
+  const isReveal = drill.phase === 'reveal';
+  el.innerHTML = `<div class="mbox">
+    <h3>看释义 · 默写规范词</h3>
+    <div class="mprog">第 ${drill.i + 1} / ${total} 个　（写对 ${drill.right} · 写错 ${drill.wrong}）</div>
+    <div class="mdef">${esc(cur.def)}</div>
+    ${isReveal ? `<div class="mword">${esc(cur.word)}</div>` : `<div style="text-align:center;color:#9aa0a8;font-size:13px">在纸上田字格里写出规范词，写完点「看答案」核对</div>`}
+    <div class="mrow">
+      ${isReveal
+        ? `<button class="btn" data-dact="wrong">写错了，进生词本</button><button class="btn primary" data-dact="right">写对了，下一个</button>`
+        : `<button class="btn" data-dact="skip">跳过</button><button class="btn primary" data-dact="reveal">看答案</button>`}
+    </div>
+  </div>`;
+}
+function drillMark(ok){
+  const cur = drill.pool[drill.i];
+  if(ok) drill.right++;
+  else {
+    drill.wrong++;
+    const wrong = loadWrong();
+    if(!wrong.some(w => w.word === cur.word)) wrong.push({word: cur.word, def: cur.def, bank: cur.bank || '', at: state.today});
+    saveWrong(wrong);
+  }
+  drill.i++; drill.phase = 'ask';
+  renderDrill();
+  if(ok === false) toast('已记入生词本：' + cur.word);
+}
+
+/* ---------- 计时 ---------- */
+let timer = {id: null, endAt: 0, minutes: 15};
+function tickTimer(){
+  const left = timer.endAt - Date.now();
+  const el = $('#timerDisp');
+  if(left <= 0){ el.textContent = '00:00'; finishTimer(true); return; }
+  const s = Math.floor(left / 1000);
+  el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function startTimer(){
+  const min = +($('#timerMin').value || 15);
+  timer.minutes = min;
+  timer.endAt = Date.now() + min * 60000;
+  $('#btnTimer').textContent = '结束并记录';
+  tickTimer();
+  timer.id = setInterval(tickTimer, 500);
+}
+function finishTimer(auto){
+  if(!timer.id) return;
+  clearInterval(timer.id); timer.id = null;
+  const left = timer.endAt - Date.now();
+  const usedMs = Math.max(30000, timer.minutes * 60000 - Math.max(0, left));
+  const minutes = Math.round((usedMs / 60000) * 10) / 10;
+  const chars = sheetCharCount();
+  const cpm = minutes > 0 ? Math.round(chars / minutes) : 0;
+  const rec = loadRec();
+  rec.push({t: nowStr(), type: auto ? '限时抄写(到点)' : '限时抄写', minutes, chars, cpm});
+  saveRec(rec);
+  $('#btnTimer').textContent = '开始';
+  $('#timerDisp').textContent = '00:00';
+  toast(`已记录：${chars} 字 / ${minutes} 分钟 · 约 ${cpm} 字/分`);
+  if(state.tab === 'records') renderPanel();
+}
+
+/* ---------- 生词本 ---------- */
+function wrongToSheet(){
+  const wrong = loadWrong();
+  if(!wrong.length){ toast('生词本是空的'); return; }
+  const items = wrong.map(w => ({kind: 'dict', ref: {word: w.word, def: w.def || ('（写错的词：' + w.word + '）')}, mode: '空白'}));
+  state.sheet = {title: '申论行楷练习纸', items};
+  renderSheets();
+  state.tab = 'sheet'; renderPanel();
+  toast(`已把 ${items.length} 个生词做成默写练习单`);
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+function bindEvents(){
+  // 顶栏 tab
+  $('#tabs').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tab]');
+    if(!b) return;
+    state.tab = b.dataset.tab;
+    renderPanel();
+  });
+
+  // 面板点击
+  $('#panel').addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if(!el) return;
+    if(el.tagName === 'SELECT') return; // select 交给 change
+    const act = el.dataset.act;
+    if(act === 'daily-new'){ genDaily(); toast('已换一批'); }
+    else if(act === 'sheet-clear'){ state.sheet = {title: state.sheet.title || '申论行楷练习纸', items: []}; renderSheets(); renderPanel(); toast('练习单已清空'); }
+    else if(act === 'quotes-apply'){ applyQuotes(); }
+    else if(act === 'terms-apply'){ doApplyTerms(); }
+    else if(act === 'terms-sub'){ state.termsSub = el.dataset.sub; state.termsSel.clear(); renderPanel(); }
+    else if(act === 'drill-start'){ startDrill(); }
+    else if(act === 'item-del'){ const i = +el.dataset.i; state.sheet.items.splice(i, 1); renderSheets(); renderPanel(); }
+    else if(act === 'item-up'){ const i = +el.dataset.i; if(i > 0){ const a = state.sheet.items; [a[i-1], a[i]] = [a[i], a[i-1]]; renderSheets(); renderPanel(); } }
+    else if(act === 'item-down'){ const i = +el.dataset.i; const a = state.sheet.items; if(i < a.length - 1){ [a[i+1], a[i]] = [a[i], a[i+1]]; renderSheets(); renderPanel(); } }
+    else if(act === 'print'){ window.print(); }
+    else if(act === 'records-add'){
+      const min = +(prompt('练习了几分钟？', '15') || 0);
+      if(min > 0){
+        const chars = sheetCharCount() || +(prompt('大约写了多少字？', '200') || 0);
+        const rec = loadRec(); rec.push({t: nowStr(), type: '手动记录', minutes: min, chars, cpm: Math.round(chars / min)});
+        saveRec(rec); renderPanel(); toast('已记录');
+      }
+    }
+    else if(act === 'records-clear'){ if(confirm('确定清空全部练习记录？')){ saveRec([]); renderPanel(); toast('已清空练习记录'); } }
+    else if(act === 'wrong-clear'){ if(confirm('确定清空生词本？')){ saveWrong([]); renderPanel(); toast('已清空生词本'); } }
+    else if(act === 'wrong-del'){ const i = +el.dataset.i; const w = loadWrong(); w.splice(i, 1); saveWrong(w); renderPanel(); }
+    else if(act === 'wrong-practice'){ wrongToSheet(); }
+  });
+
+  // 面板 change
+  $('#panel').addEventListener('change', async e => {
+    const t = e.target;
+    if(t.id === 'dailyTarget'){ state.dailyTarget = +t.value; savePrefs(); genDaily(); }
+    else if(t.id === 'dailyQN'){ state.dailyQN = +t.value; savePrefs(); }
+    else if(t.id === 'dailyTN'){ state.dailyTN = +t.value; savePrefs(); }
+    else if(t.id === 'qType'){ state.qType = t.value; const l = $('#qList'); if(l) l.innerHTML = quoteListHTML(); }
+    else if(t.id === 'qTheme'){ state.qTheme = t.value; const l = $('#qList'); if(l) l.innerHTML = quoteListHTML(); }
+    else if(t.id === 'fontSel'){ state.fontId = t.value; applyFont(); savePrefs(); }
+    else if(t.id === 'fontFile'){ await loadCustomFont(t.files[0]); }
+    else if(t.id === 'quoteGrid'){ state.quoteGrid = t.value; savePrefs(); renderSheets(); }
+    else if(t.id === 'termGrid'){ state.termGrid = t.value; savePrefs(); renderSheets(); }
+    else if(t.id === 'traceOp'){ state.traceOp = +t.value; savePrefs(); const tv = $('#traceVal'); if(tv) tv.textContent = Math.round(state.traceOp * 100) + '%'; renderSheets(); }
+    else if(t.id === 'showSource'){ state.showSource = t.checked; savePrefs(); renderSheets(); }
+    else if(t.id === 'showDef'){ state.showDef = t.checked; savePrefs(); renderSheets(); }
+    else if(t.id === 'sheetTitle'){ state.sheet.title = t.value; renderSheets(); }
+    else if(t.dataset && t.dataset.qcheck !== undefined){ /* checkbox 用 data-qcheck，走 dataset.qcheck */ }
+    else if(t.dataset && t.dataset.tcheck !== undefined){
+      if(t.checked) state.termsSel.add(t.dataset.tcheck); else state.termsSel.delete(t.dataset.tcheck);
+      const sub = state.termsSub;
+      const prefix = sub === 'terms' ? 't:' : sub === 'pairs' ? 'p:' : 'd:';
+      let n = 0; state.termsSel.forEach(k => { if(k.indexOf(prefix) === 0) n++; });
+      const el = $('#tSelN'); if(el) el.textContent = n;
+    }
+    else if(t.dataset && t.dataset.itemMode !== undefined){
+      const i = +t.dataset.itemMode;
+      if(state.sheet.items[i]){ state.sheet.items[i].mode = t.value; renderSheets(); renderPanel(); }
+    }
+
+    // checkbox（金句）
+    if(t.dataset && t.dataset.qcheck !== undefined){
+      if(t.checked) state.quotesSel.add(t.dataset.qcheck); else state.quotesSel.delete(t.dataset.qcheck);
+      const el = $('#qSelN'); if(el) el.textContent = state.quotesSel.size;
+    }
+    // checkbox（词条）
+    if(t.dataset && t.dataset.tcheck !== undefined){
+      if(t.checked) state.termsSel.add(t.dataset.tcheck); else state.termsSel.delete(t.dataset.tcheck);
+      const sub = state.termsSub;
+      const prefix = sub === 'terms' ? 't:' : sub === 'pairs' ? 'p:' : 'd:';
+      let n = 0; state.termsSel.forEach(k => { if(k.indexOf(prefix) === 0) n++; });
+      const el = $('#tSelN'); if(el) el.textContent = n;
+    }
+  });
+
+  // 面板 input（搜索框）
+  $('#panel').addEventListener('input', e => {
+    const t = e.target;
+    if(t.id === 'qSearch'){ state.qSearch = t.value; const l = $('#qList'); if(l) l.innerHTML = quoteListHTML(); }
+    else if(t.id === 'tSearch'){ state.tSearch = t.value; const l = $('#tList'); if(l) l.innerHTML = termListHTML(); }
+    else if(t.id === 'sheetTitle'){ state.sheet.title = t.value; renderSheets(); }
+    else if(t.id === 'traceOp'){ state.traceOp = +t.value; const tv = $('#traceVal'); if(tv) tv.textContent = Math.round(state.traceOp*100) + '%'; renderSheets(); }
+  });
+
+  // 右侧工具栏
+  $('#btnPrint').addEventListener('click', () => window.print());
+  $('#zoomIn').addEventListener('click', () => { state.zoom = Math.min(1.3, Math.round((state.zoom + 0.05) * 100) / 100); $('#zoomVal').textContent = Math.round(state.zoom*100) + '%'; $('#sheets').style.zoom = state.zoom; savePrefs(); });
+  $('#zoomOut').addEventListener('click', () => { state.zoom = Math.max(0.5, Math.round((state.zoom - 0.05) * 100) / 100); $('#zoomVal').textContent = Math.round(state.zoom*100) + '%'; $('#sheets').style.zoom = state.zoom; savePrefs(); });
+  $('#btnTimer').addEventListener('click', () => { if(timer.id) finishTimer(false); else startTimer(); });
+
+  // 听写弹窗
+  $('#drill').addEventListener('click', e => {
+    const b = e.target.closest('[data-dact]');
+    if(!b) return;
+    const a = b.dataset.dact;
+    if(a === 'close'){ drill = null; renderDrill(); }
+    else if(a === 'reveal'){ drill.phase = 'reveal'; renderDrill(); }
+    else if(a === 'right'){ drillMark(true); }
+    else if(a === 'wrong'){ drillMark(false); }
+    else if(a === 'skip'){ drill.i++; drill.phase = 'ask'; renderDrill(); }
+  });
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+function init(){
+  loadPrefs(); applyFont();
+  if(window.PRACTICE_DATA && DATA.meta){
+    $('#metaInfo').textContent = `金句 ${QUOTES.length} · 规范词 ${TERMS.length} · 更新 ${DATA.meta.updated || ''}`;
+  }
+  $('#zoomVal').textContent = Math.round(state.zoom * 100) + '%';
+  bindEvents();
+  if(!QUOTES.length && !TERMS.length){
+    state.sheet = {title: '申论行楷练习纸', items: []};
+    renderPanel(); renderSheets();
+    toast('data.js 为空：请先运行 miner/merge.py 生成数据');
+    return;
+  }
+  genDaily();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
