@@ -1,0 +1,9 @@
+*.bak.json
+data/candidates/
+data/picks-*.json
+runs/
+miner/raw/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
